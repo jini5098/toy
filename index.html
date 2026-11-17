@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>심심정원</title>
+<meta name="description" content="심심할 때 들르는 작은 정원 — 모래정원·색 팔레트·무한 미로">
+<meta name="theme-color" content="#EFE6D0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="심심정원">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#EFE6D0;--paper2:#FBF4E4;--ink:#3A3228;--soft:#8a7d64;--terra:#C0553C;--sage:#6E8F6E;--must:#E0A92E;--line:#D9C9A4;}
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{background:var(--paper);color:var(--ink);font-family:"Gowun Dodum",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:0 20px calc(28px + env(safe-area-inset-bottom))}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.5;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+  header{text-align:center;padding:46px 0 10px}
+  .logo{width:96px;height:96px;display:block;margin:0 auto 8px}
+  h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:38px;letter-spacing:.03em}
+  .sub{color:var(--soft);font-size:15px;margin-top:4px}
+  .cards{width:100%;max-width:460px;display:flex;flex-direction:column;gap:16px;margin-top:26px}
+  a.card{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;background:var(--paper2);
+    border:1.5px solid var(--line);border-radius:22px;padding:18px 18px;box-shadow:3px 5px 0 rgba(58,50,40,.1);
+    transition:transform .12s,box-shadow .12s}
+  a.card:hover{transform:translate(-1px,-3px);box-shadow:4px 8px 0 rgba(58,50,40,.14)}
+  a.card:active{transform:translate(1px,2px);box-shadow:1px 2px 0 rgba(58,50,40,.12)}
+  .ic{width:66px;height:66px;flex:0 0 auto}
+  .ct{flex:1}
+  .ct .t{font-family:"Gowun Batang",serif;font-weight:700;font-size:20px}
+  .ct .d{color:var(--soft);font-size:13.5px;margin-top:2px;line-height:1.5}
+  .go{font-size:22px;color:var(--soft);flex:0 0 auto}
+  footer{color:var(--soft);font-size:12px;margin-top:30px;text-align:center}
+</style>
+</head>
+<body>
+  <header>
+    <svg class="logo" viewBox="0 0 96 96" aria-hidden="true">
+      <ellipse cx="48" cy="80" rx="34" ry="6" fill="#3A3228" opacity=".07"/>
+      <rect x="14" y="40" width="68" height="40" rx="10" fill="#E7D9B5" stroke="#3A3228" stroke-width="2.4"/>
+      <g stroke="#C9B98E" stroke-width="1.6" fill="none"><path d="M20 58 q28 -8 56 0"/><path d="M20 64 q28 -8 56 0"/><path d="M20 70 q28 -8 56 0"/></g>
+      <circle cx="34" cy="52" r="8" fill="#8f8577"/><circle cx="31" cy="49" r="3" fill="#b4ab9c"/>
+      <path d="M62 54 q-2 -16 10 -20 q-2 14 -10 20z" fill="#6E8F6E"/>
+      <circle cx="66" cy="34" r="6" fill="#E0A92E"/>
+    </svg>
+    <h1>심심정원</h1>
+    <p class="sub">심심할 때 들르는 작은 정원 🌿</p>
+  </header>
+
+  <nav class="cards">
+    <a class="card" href="./zen.html">
+      <svg class="ic" viewBox="0 0 64 64"><rect x="6" y="10" width="52" height="44" rx="9" fill="#E7D9B5" stroke="#3A3228" stroke-width="2.2"/><g stroke="#C9B98E" stroke-width="1.6" fill="none"><path d="M11 26 q21 -7 42 0"/><path d="M11 32 q21 -7 42 0"/><path d="M11 38 q21 -7 42 0"/><path d="M11 44 q21 -7 42 0"/></g><circle cx="24" cy="40" r="7" fill="#8f8577"/><circle cx="21.5" cy="37.5" r="2.6" fill="#b4ab9c"/><circle cx="44" cy="44" r="5" fill="#C0553C"/></svg>
+      <div class="ct"><div class="t">모래정원</div><div class="d">갈퀴로 결을 그리고 돌을 놓으며 멍 때리기</div></div>
+      <div class="go">›</div>
+    </a>
+    <a class="card" href="./palette.html">
+      <svg class="ic" viewBox="0 0 64 64"><rect x="10" y="8" width="20" height="48" rx="5" fill="#C0553C"/><rect x="34" y="8" width="20" height="23" rx="5" fill="#6E8F6E"/><rect x="34" y="33" width="20" height="23" rx="5" fill="#E0A92E"/><circle cx="20" cy="18" r="3.4" fill="#fff" opacity=".5"/></svg>
+      <div class="ct"><div class="t">색 팔레트</div><div class="d">예쁜 색 조합 무한 뽑기 · 잠그고 모으기</div></div>
+      <div class="go">›</div>
+    </a>
+    <a class="card" href="./maze.html">
+      <svg class="ic" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="9" fill="#FBF4E4" stroke="#3A3228" stroke-width="2.4"/><g stroke="#3A3228" stroke-width="3" stroke-linecap="round" fill="none"><path d="M18 6 v20"/><path d="M18 26 h18"/><path d="M36 14 v28"/><path d="M46 20 v26"/><path d="M28 42 h18"/><path d="M12 38 h14"/></g><circle cx="12" cy="13" r="4.5" fill="#E0A92E"/><circle cx="50" cy="52" r="4.5" fill="#C0553C"/></svg>
+      <div class="ct"><div class="t">무한 미로</div><div class="d">매번 새 미로 · 타임어택 · 신기록 도전</div></div>
+      <div class="go">›</div>
+    </a>
+  </nav>
+
+  <footer>심심정원 · 혼자 조용히 노는 곳</footer>
+</body>
+</html>
