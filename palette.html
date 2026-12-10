@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>색 팔레트 — 심심정원</title>
+<link rel="canonical" href="https://jini5098.github.io/toy/palette.html">
+<meta name="description" content="마음에 드는 색 다섯 개를 무한히 뽑아 잠그고 모으는 곳.">
+<meta name="theme-color" content="#EFE6D0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="심심정원">
+<meta property="og:title" content="색 팔레트 — 심심정원">
+<meta property="og:description" content="마음에 드는 색 다섯 개를 무한히 뽑아 잠그고 모으는 곳.">
+<meta property="og:url" content="https://jini5098.github.io/toy/palette.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 심심정원 — shared shell + game styles (paper / ink / terracotta / sage / mustard) */
+:root{
+  --paper:#EFE6D0; --paper2:#FBF4E4; --ink:#3A3228; --soft:#8a7d64;
+  --terra:#C0553C; --sage:#6E8F6E; --must:#E0A92E; --line:#D9C9A4;
+  --sand:#E7D9B5; --shadow:3px 5px 0 rgba(58,50,40,.10);
+  --font-d:"Gowun Batang",Hahmlet,Georgia,serif;
+  --font-b:"Gowun Dodum",Pretendard,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#191713; --paper2:#24211B; --ink:#F3EAD4; --soft:#b0a288;
+    --terra:#D9705A; --sage:#8FAD87; --must:#EEC05A; --line:#3B3529;
+    --sand:#2B2720; --shadow:3px 5px 0 rgba(0,0,0,.38);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--font-b);
+  line-height:1.6;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;align-items:center;
+  padding:0 0 calc(30px + env(safe-area-inset-bottom));
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.45;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){ body::before{opacity:.22;mix-blend-mode:screen} }
+.top{width:100%;max-width:560px;margin:0 auto;padding:22px 20px 6px;display:flex;align-items:flex-start;gap:12px}
+.back{
+  flex:0 0 auto;width:38px;height:38px;margin-top:2px;border-radius:50%;
+  display:grid;place-items:center;text-decoration:none;color:var(--ink);
+  background:var(--paper2);border:1.5px solid var(--line);box-shadow:2px 3px 0 rgba(58,50,40,.08);
+  font-size:19px;line-height:1;transition:transform .12s
+}
+.back:active{transform:translate(1px,2px);box-shadow:none}
+.top h1{font-family:var(--font-d);font-weight:700;font-size:26px;margin:0;letter-spacing:.02em}
+.top .sub{margin:0;color:var(--soft);font-size:13.5px;line-height:1.45}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:8px 16px 0}
+
+/* buttons */
+.btn{
+  font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);
+  background:var(--paper2);border:1.5px solid var(--line);border-radius:13px;
+  padding:9px 14px;box-shadow:2px 3px 0 rgba(58,50,40,.09);cursor:pointer;
+  transition:transform .1s,box-shadow .1s
+}
+.btn:active{transform:translate(1px,2px);box-shadow:none}
+.btn[disabled]{opacity:.4;cursor:default;box-shadow:none}
+.btn.solid{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn.sage{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.must{background:var(--must);border-color:var(--must);color:#3A3228}
+.btn.icon{padding:9px 11px;font-size:16px;line-height:1}
+.seg{display:inline-flex;background:var(--paper2);border:1.5px solid var(--line);border-radius:13px;padding:3px;gap:3px}
+.seg button{font-family:inherit;font-size:13.5px;font-weight:700;color:var(--soft);background:none;border:0;
+  border-radius:10px;padding:6px 13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.hint{color:var(--soft);font-size:12.5px;margin:10px 2px 0;line-height:1.55}
+.count{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+
+.canvas-wrap{
+  position:relative;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);
+  box-shadow:var(--shadow);background:var(--sand);touch-action:none
+}.canvas-wrap canvas{display:block;width:100%;height:100%;touch-action:none;position:absolute;inset:0}
+.zg-stage{aspect-ratio:4 / 3}
+.mz-wrap{aspect-ratio:1 / 1}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  background:rgba(58,50,40,.94);color:#FBF4E4;font-size:13.5px;font-weight:600;
+  padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+  z-index:20;max-width:86vw;text-align:center
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ───────── 모래정원 ───────── */
+.zg-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.zg-toolbar .spacer{flex:1 1 auto}
+.zg-stage{margin:0}
+.zg-grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply}
+
+/* ───────── 색 팔레트 ───────── */
+.pl-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pl-swatch{
+  position:relative;display:flex;align-items:center;justify-content:space-between;
+  height:64px;border-radius:16px;padding:0 14px;border:1.5px solid rgba(58,50,40,.14);
+  box-shadow:2px 3px 0 rgba(58,50,40,.08);cursor:pointer;transition:transform .1s,box-shadow .1s;
+  font-variant-numeric:tabular-nums;overflow:hidden
+}
+.pl-swatch:active{transform:translate(1px,2px);box-shadow:none}
+.pl-swatch .hex{font-size:15px;font-weight:700;letter-spacing:.06em}
+.pl-swatch .nm{font-size:11.5px;opacity:.72;margin-left:8px;letter-spacing:0}
+.pl-swatch .lock{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,255,255,.55);border:1.5px solid rgba(58,50,40,.18);font-size:15px;line-height:1
+}
+.pl-swatch.locked .lock{background:rgba(58,50,40,.82);border-color:transparent;color:#fff}
+.pl-meta{display:flex;align-items:baseline;gap:8px;margin:2px 2px 0;color:var(--soft);font-size:12.5px}
+.pl-meta b{color:var(--ink);font-weight:700}
+.pl-save{display:flex;gap:8px;margin-top:12px}
+.pl-coll{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pl-row{display:flex;align-items:center;gap:8px;background:var(--paper2);border:1.5px solid var(--line);
+  border-radius:12px;padding:6px 8px}
+.pl-row .dots{display:flex;gap:4px;flex:1}
+.pl-row .dot{width:26px;height:26px;border-radius:7px;border:1px solid rgba(58,50,40,.15)}
+.pl-row .del{border:0;background:none;color:var(--soft);font-size:15px;cursor:pointer;padding:2px 6px;font-family:inherit}
+.pl-empty{color:var(--soft);font-size:12.5px;padding:4px 2px}
+.pl-sheet{margin-top:10px;background:var(--paper2);border:1.5px dashed var(--line);border-radius:12px;
+  padding:8px 12px;font-size:12px;color:var(--soft);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pl-sheet[hidden]{display:none}
+.pl-sheet code{flex:1;min-width:0;color:var(--ink);font-family:ui-monospace,JetBrains Mono,monospace;
+  font-size:13px;word-break:break-all;-webkit-user-select:text;user-select:text}
+.pl-h{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 0}
+.pl-h h2{font-family:var(--font-d);font-size:15px;margin:0;font-weight:700}
+.pl-h span{font-size:12px;color:var(--soft)}
+
+/* ───────── 무한 미로 ───────── */
+.mz-hud{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.mz-hud .time{font-family:var(--font-d);font-size:19px;font-weight:700;letter-spacing:.02em}
+.mz-hud .lvl{font-size:12px;color:var(--soft)}
+.mz-hud .spacer{flex:1 1 auto}
+.mz-wrap{position:relative}
+.mz-over{
+  position:absolute;inset:0;display:none;place-items:center;background:rgba(251,244,228,.86);
+  border-radius:20px;text-align:center;padding:18px
+}
+@media (prefers-color-scheme: dark){ .mz-over{background:rgba(25,23,19,.86)} }
+.mz-over.on{display:grid}
+.mz-over h3{font-family:var(--font-d);font-size:21px;margin:0 0 4px}
+.mz-over p{margin:0 0 12px;color:var(--soft);font-size:13.5px}
+.mz-over .big{font-family:var(--font-d);font-size:34px;font-weight:700;color:var(--terra);line-height:1.1;margin:2px 0 6px}
+.mz-pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);
+  gap:6px;justify-content:center;margin:14px auto 0}
+.mz-pad button{
+  font-family:inherit;font-size:18px;color:var(--ink);background:var(--paper2);
+  border:1.5px solid var(--line);border-radius:13px;box-shadow:2px 3px 0 rgba(58,50,40,.09);
+  cursor:pointer;transition:transform .08s,box-shadow .08s
+}
+.mz-pad button:active{transform:translate(1px,2px);box-shadow:none}
+.mz-pad .u{grid-area:1/2} .mz-pad .l{grid-area:2/1} .mz-pad .r{grid-area:2/3} .mz-pad .d{grid-area:3/2}
+.mz-pad .c{grid-area:2/2;display:grid;place-items:center;color:var(--soft);font-size:11px;border:0;background:none;box-shadow:none}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="./" aria-label="심심정원으로 돌아가기">←</a>
+  <div>
+    <h1>색 팔레트</h1>
+    <p class="sub">색 다섯 개를 뽑아 잠그고, 복사하고, 모으기</p>
+  </div>
+</header>
+<main class="wrap">
+  <div id="game"></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer style="color:var(--soft);font-size:12px;margin-top:26px">심심정원 · 혼자 조용히 노는 곳</footer>
+<script>
+/* 심심정원 — 색 팔레트 (color palette mixer) */
+(function () {
+  "use strict";
+  var N = 5;
+  var KEY = "simsim.palettes.v1";
+
+  var SCHEMES = [
+    { id: "analogous", label: "같은 결", offs: [0, 16, -16, 32, -32] },
+    { id: "complement", label: "반대 결", offs: [0, 14, 180, 194, 166] },
+    { id: "triad", label: "삼각 조화", offs: [0, 120, 240, 133, 227] },
+    { id: "tetrad", label: "네모 조화", offs: [0, 90, 180, 270, 45] },
+    { id: "mono", label: "한 색 집중", offs: [0, 0, 0, 0, 0] }
+  ];
+  var MOODS = [
+    { id: "pastel", label: "파스텔", s: [45, 68], l: [78, 90] },
+    { id: "calm", label: "차분", s: [22, 40], l: [57, 72] },
+    { id: "vivid", label: "비비드", s: [72, 95], l: [45, 59] },
+    { id: "earth", label: "흙빛", s: [26, 44], l: [38, 56] }
+  ];
+  function lockSvg(on) {
+    return on
+      ? '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="10" width="14" height="10" rx="2.6" fill="currentColor"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 9.4-2.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="10" width="14" height="10" rx="2.6" fill="currentColor"/></svg>';
+  }
+  var HUE = [
+    [15, "빨강"], [40, "주황"], [65, "노랑"], [95, "연두"], [150, "초록"],
+    [185, "청록"], [215, "하늘"], [250, "파랑"], [285, "남보라"], [320, "보라"],
+    [345, "자주"], [360, "빨강"]
+  ];
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function mod(n, m) { return ((n % m) + m) % m; }
+
+  function hsl2hex(h, s, l) {
+    h = mod(h, 360) / 360; s = clamp(s, 0, 100) / 100; l = clamp(l, 0, 100) / 100;
+    var r, g, b;
+    if (s === 0) { r = g = b = l; }
+    else {
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      function hue(t) {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      }
+      r = hue(h + 1 / 3); g = hue(h); b = hue(h - 1 / 3);
+    }
+    function hex(v) { var x = Math.round(v * 255).toString(16); return x.length === 1 ? "0" + x : x; }
+    return "#" + hex(r) + hex(g) + hex(b);
+  }
+
+  function hex2rgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+  }
+  function lum(hex) {
+    var c = hex2rgb(hex).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function inkOn(hex) { return lum(hex) > 0.5 ? "rgba(42,36,28,.86)" : "rgba(255,252,245,.94)"; }
+  function washOn(hex) { return lum(hex) > 0.5 ? "rgba(42,36,28,.10)" : "rgba(255,252,245,.18)"; }
+
+  function hueName(h) {
+    h = mod(h, 360);
+    for (var i = 0; i < HUE.length; i++) if (h <= HUE[i][0]) return HUE[i][1];
+    return "빨강";
+  }
+  function colorName(hex) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!m) return "";
+    var r = parseInt(m[1], 16) / 255, g = parseInt(m[2], 16) / 255, b = parseInt(m[3], 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    var l = (mx + mn) / 2, s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    var h = 0;
+    if (d !== 0) {
+      if (mx === r) h = 60 * mod((g - b) / d, 6);
+      else if (mx === g) h = 60 * ((b - r) / d + 2);
+      else h = 60 * ((r - g) / d + 4);
+    }
+    if (s < 0.09) return l > 0.9 ? "흰빛" : l > 0.7 ? "안개빛" : l > 0.45 ? "회색" : l > 0.22 ? "차콜" : "먹빛";
+    var nm = hueName(h);
+    if (l > 0.86) return "연한 " + nm;
+    if (l > 0.71) return "옅은 " + nm;
+    if (l < 0.26) return "깊은 " + nm;
+    if (l < 0.4) return "어두운 " + nm;
+    if (s < 0.28) return "잿빛 " + nm;
+    return nm;
+  }
+
+  function generate(locked, prev) {
+    var scheme = pick(SCHEMES), mood = pick(MOODS);
+    var baseH = rnd(0, 360);
+    var out = [];
+    for (var i = 0; i < N; i++) {
+      if (locked[i] && prev[i]) { out.push(prev[i]); continue; }
+      var h = baseH + scheme.offs[i] + (scheme.id === "mono" ? 0 : rnd(-7, 7));
+      var s = rnd(mood.s[0], mood.s[1]) + rnd(-4, 4);
+      var l = rnd(mood.l[0], mood.l[1]) + (i - 2) * rnd(1.2, 3.2) + rnd(-2.5, 2.5);
+      out.push(hsl2hex(h, clamp(s, 4, 98), clamp(l, 14, 94)));
+    }
+    return { colors: out, label: scheme.label + " · " + mood.label };
+  }
+
+  function mount(root) {
+    root.innerHTML =
+      '<div class="row between" style="margin-bottom:2px">' +
+        '<div class="pl-meta"><b id="pl-label">—</b><span id="pl-sub">색 다섯 개</span></div>' +
+        '<button class="btn icon" id="pl-lockall" type="button" title="모두 잠금/해제" aria-label="모두 잠금 또는 해제"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 9.4-2.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="10" width="14" height="10" rx="2.6" fill="currentColor"/></svg></button>' +
+      '</div>' +
+      '<div class="pl-list" id="pl-list"></div>' +
+      '<div class="pl-save">' +
+        '<button class="btn solid" id="pl-new" type="button" style="flex:1">새 조합</button>' +
+        '<button class="btn" id="pl-css" type="button">CSS 복사</button>' +
+        '<button class="btn sage" id="pl-save" type="button">모으기</button>' +
+      '</div>' +
+      '<p class="hint">색을 누르면 값이 복사되고, 자물쇠를 채운 색은 <b>새 조합</b>을 뽑아도 그대로 남아요. 마음에 드는 조합은 <b>모으기</b>로 쌓아 두세요.</p>' +
+      '<div class="pl-sheet" id="pl-sheet" hidden><span>길게 눌러 복사</span><code></code></div>' +
+      '<div class="pl-h"><h2>모아 둔 조합</h2><span id="pl-count">0</span></div>' +
+      '<div class="pl-coll" id="pl-coll"></div>';
+
+    var listEl = root.querySelector("#pl-list");
+    var labelEl = root.querySelector("#pl-label");
+    var subEl = root.querySelector("#pl-sub");
+    var collEl = root.querySelector("#pl-coll");
+    var countEl = root.querySelector("#pl-count");
+    var lockAllBtn = root.querySelector("#pl-lockall");
+
+    var state = { colors: [], locks: [false, false, false, false, false], label: "", saved: [] };
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) state.saved = arr.filter(function (x) { return x && Array.isArray(x.c) && x.c.length === 5; }).slice(0, 40);
+      }
+    } catch (e) { state.saved = []; }
+
+    function toast(msg) {
+      var t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg; t.classList.add("on");
+      clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 1700);
+    }
+
+    function persist() {
+      try { localStorage.setItem(KEY, JSON.stringify(state.saved)); } catch (e) {}
+    }
+
+    // Clipboard first; when the screen has no clipboard (in-app screen), show the value
+    // as selectable text so it can still be copied by hand.
+    function showSheet(text) {
+      var el = root.querySelector("#pl-sheet");
+      if (!el) return;
+      el.querySelector("code").textContent = text;
+      el.hidden = false;
+      clearTimeout(el._h);
+      el._h = setTimeout(function () { el.hidden = true; }, 9000);
+    }
+    function legacyCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+    function copyText(text, label) {
+      var done = function (mode) {
+        if (mode === "manual") {
+          showSheet(text);
+          toast("복사가 안 되는 화면이라 아래 값을 길게 눌러 주세요");
+        } else {
+          toast(label || (text + " 복사했어요"));
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done("ok"); },
+          function () { done(legacyCopy(text) ? "ok" : "manual"); });
+        return;
+      }
+      done(legacyCopy(text) ? "ok" : "manual");
+    }
+
+    function render() {
+      var html = state.colors.map(function (c, i) {
+        return '<div class="pl-swatch' + (state.locks[i] ? " locked" : "") + '" data-i="' + i + '" role="button" tabindex="0" ' +
+          'style="background:' + c + ";color:" + inkOn(c) + '" aria-label="' + c + ' 복사">' +
+          '<span><span class="hex">' + c.toUpperCase() + '</span>' +
+          '<span class="nm" style="opacity:.72">' + colorName(c) + '</span></span>' +
+          '<span class="lock" data-lock="' + i + '" role="button" tabindex="0" aria-label="' + (state.locks[i] ? "잠금 풀기" : "잠그기") + '">' +
+          lockSvg(state.locks[i]) + '</span>' +
+          '</div>';
+      }).join("");
+      listEl.innerHTML = html;
+    }
+
+    function renderSaved() {
+      countEl.textContent = state.saved.length + "개";
+      if (!state.saved.length) {
+        collEl.innerHTML = '<div class="pl-empty">아직 비어 있어요. 마음에 드는 조합을 만나면 <b>모으기</b>를 눌러 보세요.</div>';
+        return;
+      }
+      collEl.innerHTML = state.saved.map(function (p, i) {
+        return '<div class="pl-row"><span class="dots">' +
+          p.c.map(function (c) { return '<span class="dot" style="background:' + c + '" title="' + c + '"></span>'; }).join("") +
+          '</span><span style="font-size:11.5px;color:var(--soft)">' + (p.n || "") + '</span>' +
+          '<button class="del" type="button" data-del="' + i + '" aria-label="지우기">✕</button></div>';
+      }).join("");
+    }
+
+    function reroll() {
+      var next = generate(state.locks, state.colors);
+      state.colors = next.colors;
+      state.label = next.label;
+      labelEl.textContent = state.label;
+      subEl.textContent = state.locks.filter(Boolean).length ? "잠근 색 " + state.locks.filter(Boolean).length + "개는 그대로" : "색 다섯 개";
+      render();
+    }
+
+    listEl.addEventListener("click", function (e) {
+      var lock = e.target.closest("[data-lock]");
+      if (lock) {
+        e.stopPropagation();
+        var li = parseInt(lock.getAttribute("data-lock"), 10);
+        state.locks[li] = !state.locks[li];
+        render();
+        return;
+      }
+      var sw = e.target.closest(".pl-swatch");
+      if (!sw) return;
+      var i = parseInt(sw.getAttribute("data-i"), 10);
+      copyText(state.colors[i], state.colors[i].toUpperCase() + " 복사했어요");
+    });
+    listEl.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var el = e.target.closest(".pl-swatch, [data-lock]");
+      if (!el) return;
+      e.preventDefault(); el.click();
+    });
+
+    root.querySelector("#pl-new").addEventListener("click", reroll);
+
+    root.querySelector("#pl-css").addEventListener("click", function () {
+      var css = ":root{\n" + state.colors.map(function (c, i) {
+        return "  --c" + (i + 1) + ": " + c.toUpperCase() + ";";
+      }).join("\n") + "\n}";
+      copyText(css, "CSS 변수로 복사했어요");
+    });
+
+    root.querySelector("#pl-save").addEventListener("click", function () {
+      state.saved.unshift({ c: state.colors.slice(), n: state.label, at: Date.now() });
+      state.saved = state.saved.slice(0, 40);
+      persist(); renderSaved();
+      toast("모아 뒀어요 (" + state.saved.length + "개)");
+    });
+
+    collEl.addEventListener("click", function (e) {
+      var del = e.target.closest("[data-del]");
+      if (!del) return;
+      state.saved.splice(parseInt(del.getAttribute("data-del"), 10), 1);
+      persist(); renderSaved();
+      toast("지웠어요");
+    });
+
+    lockAllBtn.addEventListener("click", function () {
+      var all = state.locks.every(Boolean);
+      state.locks = state.locks.map(function () { return !all; });
+      lockAllBtn.innerHTML = lockSvg(!all);
+      render();
+      toast(all ? "모두 풀었어요" : "모두 잠갔어요");
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (e.code === "Space" || e.key === " ") {
+        if (root.closest("[hidden]")) return;
+        e.preventDefault(); reroll();
+      }
+    });
+
+    state.colors = generate(state.locks, []);
+    state.label = "—";
+    reroll();
+    renderSaved();
+
+    window.__paletteState = function () {
+      return { colors: state.colors.slice(), locks: state.locks.slice(), saved: state.saved.length, label: state.label };
+    };
+  }
+
+  window.SimSim = window.SimSim || {};
+  window.SimSim.palette = mount;
+})();
+
+(function(){ SimSim.palette(document.getElementById("game")); })();
+</script>
+</body>
+</html>
