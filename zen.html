@@ -429,6 +429,9 @@ body::before{
         if (!raw) return;
         var arr = JSON.parse(raw);
         if (Array.isArray(arr) && arr.length) actions = arr;
+        for (var li = 0; li < actions.length; li++) {
+          if (actions[li].type === "stroke" && !actions[li].tines) actions[li].tines = RAKE_SETS.normal.slice();
+        }
       } catch (e) {}
     }
     function paintCount() {
@@ -482,7 +485,7 @@ body::before{
         cur = null; draw(); paintCount();
         return;
       }
-      if (cur.pts.length) actions.push({ type: "stroke", pts: cur.pts.slice() });
+      if (cur.pts.length) actions.push({ type: "stroke", pts: cur.pts.slice(), tines: cur.tines });
       cur = null; draw(); paintCount();
     }
     canvas.addEventListener("pointerup", endStroke);
