@@ -160,6 +160,7 @@ body::before{
 .mz-pad button:active{transform:translate(1px,2px);box-shadow:none}
 .mz-pad .u{grid-area:1/2} .mz-pad .l{grid-area:2/1} .mz-pad .r{grid-area:2/3} .mz-pad .d{grid-area:3/2}
 .mz-pad .c{grid-area:2/2;display:grid;place-items:center;color:var(--soft);font-size:11px;border:0;background:none;box-shadow:none}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
 </style>
 </head>
@@ -191,6 +192,13 @@ body::before{
         '<span class="spacer"></span>' +
         '<span class="lvl" id="mz-best">최고 —</span>' +
       '</div>' +
+      '<div class="row" style="margin-bottom:8px">' +
+        '<button class="btn" id="mz-dash" type="button" aria-pressed="true" style="padding:6px 11px;font-size:12.5px">⚡ 직진</button>' +
+        '<button class="btn" id="mz-fog" type="button" aria-pressed="false" style="padding:6px 11px;font-size:12.5px">🌫️ 안개</button>' +
+        '<button class="btn" id="mz-hint" type="button" style="padding:6px 11px;font-size:12.5px">🧭 힌트</button>' +
+        '<span class="spacer" style="flex:1 1 auto"></span>' +
+        '<span class="count" id="mz-steps">0걸음</span>' +
+      '</div>' +
       '<div class="canvas-wrap mz-wrap">' +
         '<canvas id="mz-canvas" aria-label="미로" role="img"></canvas>' +
         '<div class="mz-over" id="mz-over">' +
@@ -211,6 +219,7 @@ body::before{
       '</div>' +
       '<div class="row" style="margin-top:12px;justify-content:center">' +
         '<button class="btn" id="mz-new" type="button">새 미로</button>' +
+        '<button class="btn" id="mz-retry" type="button">같은 판</button>' +
         '<button class="btn icon" id="mz-reset" type="button" title="레벨 처음부터" aria-label="레벨 처음부터">⟲</button>' +
       '</div>' +
       '<p class="hint">밀거나 화살표·방향 버튼으로 움직여요. 출발하면 시간이 재지고, 골에 닿으면 기록이 남아요. 이길수록 미로가 조금씩 커져요.</p>';
@@ -225,13 +234,19 @@ body::before{
     var noteEl = root.querySelector("#mz-note");
     var nextBtn = root.querySelector("#mz-next");
     var newBtn = root.querySelector("#mz-new");
+    var retryBtn = root.querySelector("#mz-retry");
     var resetBtn = root.querySelector("#mz-reset");
+    var dashBtn = root.querySelector("#mz-dash");
+    var fogBtn = root.querySelector("#mz-fog");
+    var hintBtn = root.querySelector("#mz-hint");
+    var stepsEl = root.querySelector("#mz-steps");
 
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     var cw = 0, ch = 0, pad = 10;
 
     var g = { n: 8, level: 1, walls: null, px: 0, py: 0, goal: { x: 7, y: 7 }, seen: null,
-              started: 0, ms: 0, won: false, tick: 0 };
+              started: 0, ms: 0, won: false, tick: 0, steps: 0, dash: true, fog: false,
+              hintPath: null, hintTimer: 0, hintsUsed: 0 };
     var bests = {};
     try {
       var raw = localStorage.getItem(KEY);
@@ -286,14 +301,75 @@ body::before{
       g.goal = { x: g.n - 1, y: g.n - 1 };
       g.seen = new Uint8Array(g.n * g.n);
       g.seen[0] = 1;
-      g.started = 0; g.ms = 0; g.won = false;
+      g.started = 0; g.ms = 0; g.won = false; g.steps = 0; g.hintPath = null; g.hintsUsed = 0;
+      clearTimeout(g.hintTimer);
       overEl.classList.remove("on");
       stopTick();
       lvlEl.textContent = "레벨 " + g.level + " · " + g.n + "×" + g.n;
       var mid = document.getElementById("mz-mid"); if (mid) mid.textContent = g.n + "×" + g.n;
       timeEl.textContent = "0.0";
+      if (stepsEl) stepsEl.textContent = "0걸음";
       showBest();
       draw();
+    }
+
+    function retrySameMaze() {
+      if (!g.walls) return;
+      g.px = 0; g.py = 0;
+      g.seen = new Uint8Array(g.n * g.n);
+      g.seen[0] = 1;
+      g.started = 0; g.ms = 0; g.won = false; g.steps = 0; g.hintPath = null; g.hintsUsed = 0;
+      clearTimeout(g.hintTimer);
+      overEl.classList.remove("on");
+      stopTick();
+      timeEl.textContent = "0.0";
+      if (stepsEl) stepsEl.textContent = "0걸음";
+      draw();
+    }
+
+    function findShortestPath(sx, sy) {
+      var n = g.n, q = [[sx, sy]], prev = new Int32Array(n * n);
+      for (var i = 0; i < prev.length; i++) prev[i] = -1;
+      var vis = new Uint8Array(n * n);
+      vis[idx(sx, sy)] = 1;
+      var dirs = [[0, -1, N], [1, 0, E], [0, 1, S], [-1, 0, W]];
+      var head = 0;
+      while (head < q.length) {
+        var cur = q[head++], cx = cur[0], cy = cur[1];
+        if (cx === g.goal.x && cy === g.goal.y) {
+          var path = [], k = idx(cx, cy);
+          while (k !== -1) {
+            path.push([k % n, Math.floor(k / n)]);
+            if (k === idx(sx, sy)) break;
+            k = prev[k];
+          }
+          return path.reverse();
+        }
+        for (var d = 0; d < 4; d++) {
+          if (hasWall(cx, cy, dirs[d][2])) continue;
+          var nx = cx + dirs[d][0], ny = cy + dirs[d][1], ni = idx(nx, ny);
+          if (nx < 0 || ny < 0 || nx >= n || ny >= n || vis[ni]) continue;
+          vis[ni] = 1; prev[ni] = idx(cx, cy); q.push([nx, ny]);
+        }
+      }
+      return [];
+    }
+
+    function playWinChime() {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        var ac = new AC();
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
+          var o = ac.createOscillator(), gn = ac.createGain();
+          o.type = "triangle"; o.frequency.value = freq;
+          var t = ac.currentTime + i * 0.065;
+          gn.gain.setValueAtTime(0.001, t);
+          gn.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
+          gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+          o.connect(gn); gn.connect(ac.destination);
+          o.start(t); o.stop(t + 0.3);
+        });
+      } catch (e) {}
     }
 
     function showBest() {
@@ -357,6 +433,36 @@ body::before{
       }
       ctx.stroke();
 
+      // hint path
+      if (g.hintPath && g.hintPath.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        for (var hi = 0; hi < g.hintPath.length; hi++) {
+          var hx = x0 + g.hintPath[hi][0] * cell + cell / 2;
+          var hy = y0 + g.hintPath[hi][1] * cell + cell / 2;
+          if (hi === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+        }
+        ctx.strokeStyle = d ? "rgba(238,192,90,.72)" : "rgba(192,85,60,.62)";
+        ctx.lineWidth = Math.max(2.2, cell * 0.16);
+        ctx.setLineDash([cell * 0.22, cell * 0.18]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // fog of war
+      if (g.fog && !g.won) {
+        for (var fy = 0; fy < n; fy++) {
+          for (var fx = 0; fx < n; fx++) {
+            var dist = Math.abs(fx - g.px) + Math.abs(fy - g.py);
+            if (dist <= 2) continue;
+            ctx.fillStyle = g.seen[idx(fx, fy)]
+              ? (d ? "rgba(25,23,19,.52)" : "rgba(239,230,208,.56)")
+              : (d ? "rgba(25,23,19,.92)" : "rgba(231,217,181,.94)");
+            ctx.fillRect(x0 + fx * cell, y0 + fy * cell, cell + 0.5, cell + 0.5);
+          }
+        }
+      }
+
       // goal
       var gx = x0 + g.goal.x * cell + cell / 2, gy = y0 + g.goal.y * cell + cell / 2;
       ctx.beginPath(); ctx.arc(gx, gy, cell * 0.42, 0, Math.PI * 2);
@@ -374,17 +480,40 @@ body::before{
     }
 
     /* ── movement ── */
-    function move(dx, dy) {
+    function stepOne(dx, dy) {
       if (g.won || !g.walls) return false;
       var nx = g.px + dx, ny = g.py + dy;
       if (nx < 0 || ny < 0 || nx >= g.n || ny >= g.n) return false;
       var bit = dx === 1 ? E : dx === -1 ? W : dy === 1 ? S : N;
       if (hasWall(g.px, g.py, bit)) return false;
-      g.px = nx; g.py = ny;
+      g.px = nx; g.py = ny; g.steps++;
       if (!g.started) { g.started = Date.now(); startTick(); }
       g.seen[idx(nx, ny)] = 1;
+      if (stepsEl) stepsEl.textContent = g.steps + "걸음";
+      return true;
+    }
+
+    function move(dx, dy, forceSingle) {
+      if (!stepOne(dx, dy)) return false;
+      if (g.dash && !forceSingle && !(g.px === g.goal.x && g.py === g.goal.y)) {
+        var safety = 0;
+        while (safety++ < 64) {
+          if (g.px === g.goal.x && g.py === g.goal.y) break;
+          // Count open exits from current cell
+          var open = 0;
+          if (!hasWall(g.px, g.py, N)) open++;
+          if (!hasWall(g.px, g.py, E)) open++;
+          if (!hasWall(g.px, g.py, S)) open++;
+          if (!hasWall(g.px, g.py, W)) open++;
+          // Stop at junctions (open >= 3) or dead ends (open <= 1)
+          if (open !== 2) break;
+          var fwdBit = dx === 1 ? E : dx === -1 ? W : dy === 1 ? S : N;
+          if (hasWall(g.px, g.py, fwdBit)) break;
+          if (!stepOne(dx, dy)) break;
+        }
+      }
       draw();
-      if (nx === g.goal.x && ny === g.goal.y) win();
+      if (g.px === g.goal.x && g.py === g.goal.y) win();
       return true;
     }
 
@@ -392,6 +521,7 @@ body::before{
       g.won = true;
       g.ms = Date.now() - g.started;
       stopTick();
+      playWinChime();
       timeEl.textContent = (g.ms / 1000).toFixed(1);
       var prev = bests[String(g.n)];
       var record = !prev || g.ms < prev;
@@ -399,8 +529,10 @@ body::before{
         bests[String(g.n)] = g.ms;
         try { localStorage.setItem(KEY, JSON.stringify(bests)); } catch (e) {}
       }
+      var opt = Math.max(1, findShortestPath(0, 0).length - 1);
       resultEl.textContent = (g.ms / 1000).toFixed(1) + "초";
-      noteEl.textContent = record ? "레벨 " + g.n + "×" + g.n + " 신기록이에요!" : "레벨 " + g.n + "×" + g.n + " 최고 " + (prev / 1000).toFixed(1) + "초";
+      noteEl.textContent = (record ? "레벨 " + g.n + "×" + g.n + " 신기록! " : "최고 " + (prev / 1000).toFixed(1) + "초 · ") +
+        g.steps + "걸음 (최단 " + opt + "걸음)";
       showBest();
       overEl.classList.add("on");
       g.level = Math.min(g.level + 1, SIZES.length + 4);
@@ -460,9 +592,33 @@ body::before{
       newMaze(true);
       toast("새 미로");
     });
+    retryBtn.addEventListener("click", function () {
+      retrySameMaze();
+      toast("같은 판 다시!");
+    });
     resetBtn.addEventListener("click", function () {
       newMaze(false);
       toast("레벨 1부터 다시");
+    });
+    dashBtn.addEventListener("click", function () {
+      g.dash = !g.dash;
+      dashBtn.setAttribute("aria-pressed", g.dash ? "true" : "false");
+      toast(g.dash ? "갈림길까지 자동 직진 켜짐" : "한 칸씩 이동");
+    });
+    fogBtn.addEventListener("click", function () {
+      g.fog = !g.fog;
+      fogBtn.setAttribute("aria-pressed", g.fog ? "true" : "false");
+      draw();
+      toast(g.fog ? "안개 모드 켜짐" : "안개 모드 꺼짐");
+    });
+    hintBtn.addEventListener("click", function () {
+      if (g.won) return;
+      g.hintPath = findShortestPath(g.px, g.py);
+      g.hintsUsed++;
+      draw();
+      clearTimeout(g.hintTimer);
+      g.hintTimer = setTimeout(function () { g.hintPath = null; draw(); }, 1800);
+      toast("잠깐 길을 비춰 드렸어요");
     });
 
     window.addEventListener("resize", resize);

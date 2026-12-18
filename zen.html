@@ -193,6 +193,11 @@ body::before{
           '<button type="button" data-mode="rake" aria-pressed="true">갈퀴</button>' +
           '<button type="button" data-mode="stone" aria-pressed="false">돌</button>' +
         '</div>' +
+        '<div class="seg" role="group" aria-label="결 굵기">' +
+          '<button type="button" data-rake="fine" aria-pressed="false">가는 결</button>' +
+          '<button type="button" data-rake="normal" aria-pressed="true">기본</button>' +
+          '<button type="button" data-rake="wide" aria-pressed="false">굵은 결</button>' +
+        '</div>' +
         '<span class="spacer"></span>' +
         '<span class="count" id="zg-count">돌 0개</span>' +
       '</div>' +
@@ -217,6 +222,10 @@ body::before{
     var soundBtn = root.querySelector("#zg-sound");
     var saveBtn = root.querySelector("#zg-save");
     var modeBtns = root.querySelectorAll("[data-mode]");
+    var rakeBtns = root.querySelectorAll("[data-rake]");
+    var RAKE_SETS = { fine: [-16, -6, 6, 16], normal: [-21, -7, 7, 21], wide: [-28, -10, 10, 28] };
+    var currentTines = RAKE_SETS.normal;
+    var ZEN_KEY = "simsim.zen.garden.v1";
 
     var cw = 0, ch = 0, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     var base = null;
@@ -299,19 +308,20 @@ body::before{
       c.lineTo(q[q.length - 1][0], q[q.length - 1][1]);
     }
 
-    function drawStroke(c, pts, w, h) {
+    function drawStroke(c, pts, w, h, tines) {
+      var activeTines = tines || currentTines;
       var p = px(pts, w, h);
       var unit = w / 380;
       if (p.length === 1) {                       // a single touch = small dimple
         p = [[p[0][0] - 2, p[0][1]], [p[0][0] + 2, p[0][1]]];
       }
-      for (var t = 0; t < TINES.length; t++) {
-        tinePath(c, p, TINES[t], 1.9, w);
+      for (var t = 0; t < activeTines.length; t++) {
+        tinePath(c, p, activeTines[t], 1.9, w);
         c.strokeStyle = dark() ? "rgba(0,0,0,.42)" : "rgba(112,89,55,.34)";
         c.lineWidth = Math.max(1.9, 2.6 * unit);
         c.lineCap = "round"; c.lineJoin = "round"; c.stroke();
 
-        tinePath(c, p, TINES[t], -2.1, w);
+        tinePath(c, p, activeTines[t], -2.1, w);
         c.strokeStyle = dark() ? "rgba(255,240,210,.22)" : "rgba(255,251,236,.86)";
         c.lineWidth = Math.max(1.5, 1.9 * unit);
         c.stroke();
@@ -344,7 +354,7 @@ body::before{
       for (var i = 0; i < list.length; i++) {
         var a = list[i];
         if (a.type === "stone") drawStone(c, a, w, h);
-        else drawStroke(c, a.pts, w, h);
+        else drawStroke(c, a.pts, w, h, a.tines);
       }
     }
 
@@ -354,7 +364,7 @@ body::before{
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (base) ctx.drawImage(base, 0, 0, cw, ch);
       paint(ctx, actions, cw, ch);
-      if (cur) drawStroke(ctx, cur.pts, cw, ch);
+      if (cur) drawStroke(ctx, cur.pts, cw, ch, cur.tines);
     }
 
     function resize() {
@@ -410,8 +420,20 @@ body::before{
     function stones() {
       return actions.filter(function (a) { return a.type === "stone"; }).length;
     }
+    function saveGarden() {
+      try { localStorage.setItem(ZEN_KEY, JSON.stringify(actions.slice(-160))); } catch (e) {}
+    }
+    function loadGarden() {
+      try {
+        var raw = localStorage.getItem(ZEN_KEY);
+        if (!raw) return;
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) actions = arr;
+      } catch (e) {}
+    }
     function paintCount() {
       countEl.textContent = "돌 " + stones() + "개 · 결 " + actions.filter(function (a) { return a.type === "stroke"; }).length + "줄";
+      saveGarden();
     }
     function toast(msg) {
       var t = document.getElementById("toast");
@@ -426,7 +448,7 @@ body::before{
       var p = norm(e);
       downAt = p; downTime = Date.now(); moved = false;
       if (mode === "stone") { cur = { type: "stone", p: p }; return; }
-      cur = { type: "stroke", pts: [p] };
+      cur = { type: "stroke", pts: [p], tines: currentTines.slice() };
       sandSound();
     });
 
@@ -480,6 +502,16 @@ body::before{
       });
     }
 
+    for (var r = 0; r < rakeBtns.length; r++) {
+      rakeBtns[r].addEventListener("click", function () {
+        var k = this.getAttribute("data-rake");
+        currentTines = RAKE_SETS[k] || RAKE_SETS.normal;
+        for (var j = 0; j < rakeBtns.length; j++) {
+          rakeBtns[j].setAttribute("aria-pressed", rakeBtns[j] === this ? "true" : "false");
+        }
+      });
+    }
+
     undoBtn.addEventListener("click", function () {
       if (cur) { cur = null; draw(); return; }
       if (!actions.length) { toast("되돌릴 게 없어요"); return; }
@@ -527,6 +559,7 @@ body::before{
       if (mq.addEventListener) mq.addEventListener("change", onScheme);
       else if (mq.addListener) mq.addListener(onScheme);
     }
+    loadGarden();
     resize();
     setTimeout(resize, 60);
     paintCount();
